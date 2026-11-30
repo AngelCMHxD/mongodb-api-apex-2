@@ -4,7 +4,7 @@ from pymongo import MongoClient, DESCENDING
 from pymongo.errors import DuplicateKeyError, OperationFailure
 from bson import ObjectId
 from datetime import datetime, timezone, timedelta
-from typing import Optional
+from typing import Optional, Literal
 import os
 import uvicorn
 
@@ -241,7 +241,7 @@ def eliminar_resena_pasajero(resena_id: str):
 @app.get("/conductores/{documento_conductor}/resenas")
 def consultar_resenas_conductor(
     documento_conductor: int,
-    orden: str = Query("fecha", enum=["fecha", "utilidad"]),
+    orden: Literal["fecha", "utilidad"] = Query("fecha"),
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
 ):
@@ -385,7 +385,7 @@ def eliminar_resena_conductor(resena_id: str):
 
 
 @app.put("/resenas/{resena_id}/estado")
-def cambiar_estado_publico(resena_id: str, estado: str = Query(..., enum=["publicada", "destacada"])):
+def cambiar_estado_publico(resena_id: str, estado: Literal["publicada", "destacada"] = Query(...)):
     oid = validar_oid(resena_id)
     res = resenas_col.update_one(
         {"_id": oid, "estado": {"$in": ["publicada", "destacada"]}},
@@ -399,7 +399,7 @@ def cambiar_estado_publico(resena_id: str, estado: str = Query(..., enum=["publi
 @app.get("/conductores/{documento_conductor}/historial-resenas")
 def historial_resenas_conductor(
     documento_conductor: int,
-    orden: str = Query("fecha", enum=["fecha", "calificacion"]),
+    orden: Literal["fecha", "calificacion"] = Query("fecha"),
 ):
     campo_orden = "fecha_creacion" if orden == "fecha" else "calificacion"
     cursor = resenas_col.find({"documento_conductor": documento_conductor}).sort([(campo_orden, DESCENDING), ("_id", 1)])
